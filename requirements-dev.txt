@@ -1,3 +1,5 @@
 # Basic testing dependencies for CDK development
-pytest>=7.0.0
-aws-cdk.assertions>=2.0.0
+pytest==8.4.2
+coverage==7.10.7
+safety==3.6.2
+cdk-nag==2.37.51

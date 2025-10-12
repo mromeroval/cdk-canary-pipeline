@@ -14,7 +14,7 @@ Usage:
 
 import json
 import os
-import aws_cdk as cdk
+from  aws_cdk import App, Environment, Aspects
 from cdk_canary_pipeline.cdk_canary_pipeline_stack import CdkCanaryPipelineStack
 
 def load_config(config_path: str) -> dict:
@@ -23,7 +23,7 @@ def load_config(config_path: str) -> dict:
         return json.load(config_file)
 
 # Initialize CDK Application
-app = cdk.App()
+app = App()
 
 # Load Environment Configuration
 environment = app.node.try_get_context("environment")
@@ -54,7 +54,7 @@ stack_name = f'{prefix}-stack-{environment}'
 CdkCanaryPipelineStack(
     app,
     stack_name,
-    env=cdk.Environment(region=region),
+    env=Environment(region=region),
     config=environment_config,  # Pass the full config to the stack
     tags=tags
 )

@@ -1,28 +1,63 @@
 #!/usr/bin/env python3
+"""
+CDK Application Entry Point
+
+This file initializes and configures the CDK application for canary deployments.
+It reads environment-specific configuration from external JSON files and creates
+the appropriate stack with proper AWS account, region, and tagging.
+
+Usage:
+  cdk deploy --context environment=dev
+  cdk deploy --context environment=qa  
+  cdk deploy --context environment=prod
+"""
+
+import json
 import os
-
 import aws_cdk as cdk
-
 from cdk_canary_pipeline.cdk_canary_pipeline_stack import CdkCanaryPipelineStack
 
+def load_config(config_path: str) -> dict:
+    """Load configuration from JSON file"""
+    with open(config_path, 'r') as config_file:
+        return json.load(config_file)
 
+# Initialize CDK Application
 app = cdk.App()
-CdkCanaryPipelineStack(app, "CdkCanaryPipelineStack",
-    # If you don't specify 'env', this stack will be environment-agnostic.
-    # Account/Region-dependent features and context lookups will not work,
-    # but a single synthesized template can be deployed anywhere.
 
-    # Uncomment the next line to specialize this stack for the AWS Account
-    # and Region that are implied by the current CLI configuration.
+# Load Environment Configuration
+environment = app.node.try_get_context("environment")
+if not environment:
+    raise ValueError("Missing environment. Use: cdk deploy --context environment=dev")
 
-    #env=cdk.Environment(account=os.getenv('CDK_DEFAULT_ACCOUNT'), region=os.getenv('CDK_DEFAULT_REGION')),
+# Get config file path from cdk.json context
+config_file_key = app.node.try_get_context(environment)
+if not config_file_key:
+    raise ValueError(f"Environment '{environment}' not found in cdk.json context")
 
-    # Uncomment the next line if you know exactly what Account and Region you
-    # want to deploy the stack to. */
+# Load environment-specific configuration
+config_path = os.path.join(os.path.dirname(__file__), config_file_key)
+if not os.path.exists(config_path):
+    raise ValueError(f"Config file not found: {config_path}")
 
-    #env=cdk.Environment(account='123456789012', region='us-east-1'),
+environment_config = load_config(config_path)
 
-    # For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html
-    )
+# Extract deployment parameters
+prefix = app.node.try_get_context("prefix")
+region = environment_config["region"]
+tags = environment_config.get("tags", {})
 
+# Generate stack name
+stack_name = f'{prefix}-stack-{environment}'
+
+# Create and Configure Stack
+CdkCanaryPipelineStack(
+    app,
+    stack_name,
+    env=cdk.Environment(region=region),
+    config=environment_config,  # Pass the full config to the stack
+    tags=tags
+)
+
+# Synthesize CloudFormation template
 app.synth()

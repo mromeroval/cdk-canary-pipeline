@@ -14,3 +14,4 @@ __pycache__/
 # Test and coverage
 request.sh
 .coverage
+htmlcov/

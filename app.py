@@ -14,8 +14,9 @@ Usage:
 
 import json
 import os
-from  aws_cdk import App, Environment, Aspects
+from  aws_cdk import App, Environment
 from cdk_canary_pipeline.cdk_canary_pipeline_stack import CdkCanaryPipelineStack
+from cdk_canary_pipeline.pipeline_stack import PipelineStack
 
 def load_config(config_path: str) -> dict:
     """Load configuration from JSON file"""
@@ -56,6 +57,14 @@ CdkCanaryPipelineStack(
     stack_name,
     env=Environment(region=region),
     config=environment_config,  # Pass the full config to the stack
+    tags=tags
+)
+
+PipelineStack(
+    app,
+    "cdk-pipeline-stack",
+    env=Environment(region=region),
+    config=environment_config,  # Pass the loaded config to pipeline stack
     tags=tags
 )
 

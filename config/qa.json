@@ -1,4 +1,5 @@
 {
+  "environment": "qa",
   "region": "us-east-1",
   "lambda": {
     "name": "canary-function-qa",
@@ -6,6 +7,14 @@
     "stage": "qa"
   },
   "deploymentConfig": "CANARY_10_PERCENT_5_MINUTES",
+  "repository": {
+    "name": "mromeroval/cdk-canary-pipeline",
+    "branch": "feature/pipeline",
+    "connection_arn": "{{resolve:ssm:/cdk-pipeline/qa/github-connection-arn}}"
+  },
+  "pipeline": {
+    "name": "canary-pipeline"
+  },
   "tags": {
     "App": "cdk-canary-pipeline",
     "Environment": "QA",
